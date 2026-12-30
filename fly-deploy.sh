@@ -25,7 +25,8 @@ for n in SLIPGATE_DOMAIN SLIPGATE_USER SLIPGATE_PASSWORD SLIPGATE_DISABLE SLIPGA
 done
 [ ${#secrets[@]} -eq 0 ] || "$FLY" secrets set --stage --app "$APP" "${secrets[@]}" >/dev/null
 ips=$("$FLY" ips list --app "$APP" --json)
-grep -q '"v4"' <<<"$ips" || "$FLY" ips allocate-v4 --app "$APP" --yes   # billed monthly; UDP needs it
+grep -q '"v4"' <<<"$ips" || "$FLY" ips allocate-v4 --app "$APP" --yes \
+    || die "no dedicated IPv4 (billed monthly, UDP needs it). Fly's free plan has none: change the plan, then run this again."
 "$FLY" deploy --app "$APP" --remote-only --ha=false --primary-region "$REGION"
 echo
 echo "Done. DNS records and client settings are in the logs:  fly logs -a $APP"
