@@ -46,6 +46,9 @@ SlipGate و MasterDnsVPN در یک اپ Fly.io، پشت یک روتر DNS روی
 | `MASTERDNS` | `yes` | با `no` خاموش می‌شود |
 | `MASTERDNS_DOMAIN` | `m.<domain>` | زیردامنهٔ MasterDnsVPN |
 | `MASTERDNS_ENCRYPTION` | `2` | ‏2 = ChaCha20؛ 3 و 4 و 5 = AES-GCM |
+| `MASTERDNS_CONFIG` | هیچ | تنظیمات سرور (پایین) |
+
+با `MASTERDNS_CONFIG` هر تنظیم فایل کانفیگ سرور MasterDnsVPN را تغییر می‌دهید. هر خط به شکل `KEY = value` (یا جدا با `;`)، مثلاً `LOG_LEVEL = "DEBUG"`. آن را به صورت **Variable** در Actions اضافه کنید و دوباره Deploy بزنید. برای برگشت به پیش‌فرض مقدارش را `none` بگذارید. دامنه، پورت، فایل کلید و روش رمزنگاری از اینجا تغییر نمی‌کنند. مقدار اشتباه ممکن است مانع بالا آمدن اپ شود؛ دلیلش در لاگ است.
 
 کاربران تونل به خود سرور و شبکه‌های خصوصی دسترسی ندارند.
 
