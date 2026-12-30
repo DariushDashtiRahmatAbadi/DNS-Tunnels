@@ -1,0 +1,40 @@
+app = "dns-tunnels"
+primary_region = "fra"
+
+[[mounts]]
+  source = "dns_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# DNS (all DNS tunnels, MasterDnsVPN included): needs a dedicated IPv4
+[[services]]
+  protocol = "udp"
+  internal_port = 53
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  [[services.ports]]
+    port = 53
+
+# NaiveProxy
+[[services]]
+  protocol = "tcp"
+  internal_port = 8444
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  [[services.ports]]
+    port = 443
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 8081
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  [[services.ports]]
+    port = 80

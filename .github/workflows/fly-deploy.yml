@@ -1,0 +1,50 @@
+name: Deploy to Fly.io
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Fly app name (empty = variable FLY_APP_NAME)"
+        required: false
+      region:
+        description: "Fly region (empty = fra)"
+        required: false
+      domain:
+        description: "Your domain (empty = variable SLIPGATE_DOMAIN, else the one already set)"
+        required: false
+      password:
+        description: "SlipGate password (empty = secret SLIPGATE_PASSWORD, else generated)"
+        required: false
+      masterdns:
+        description: "MasterDnsVPN"
+        type: choice
+        default: default
+        options: [default, "yes", "no"]
+concurrency:
+  group: fly-deploy
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Hide the password
+        run: |
+          value=$(jq -r '.inputs.password // ""' "$GITHUB_EVENT_PATH")
+          [ -z "$value" ] || echo "::add-mask::$value"
+      - run: bash fly-deploy.sh
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP_NAME: ${{ inputs.app_name || vars.FLY_APP_NAME }}
+          FLY_REGION: ${{ inputs.region || vars.FLY_REGION }}
+          FLY_ORG: ${{ vars.FLY_ORG }}
+          SLIPGATE_DOMAIN: ${{ inputs.domain || vars.SLIPGATE_DOMAIN }}
+          SLIPGATE_PASSWORD: ${{ inputs.password || secrets.SLIPGATE_PASSWORD }}
+          SLIPGATE_USER: ${{ vars.SLIPGATE_USER }}
+          SLIPGATE_DISABLE: ${{ vars.SLIPGATE_DISABLE }}
+          SLIPGATE_NAIVE_DOMAIN: ${{ vars.SLIPGATE_NAIVE_DOMAIN }}
+          MASTERDNS: ${{ inputs.masterdns != 'default' && inputs.masterdns || vars.MASTERDNS }}
+          MASTERDNS_DOMAIN: ${{ vars.MASTERDNS_DOMAIN }}
+          MASTERDNS_ENCRYPTION: ${{ vars.MASTERDNS_ENCRYPTION }}
